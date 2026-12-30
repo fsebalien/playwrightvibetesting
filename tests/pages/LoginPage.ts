@@ -4,9 +4,9 @@ export class LoginPage {
   constructor(private readonly page: Page) {}
 
   get heading() { return this.page.getByRole('heading', { name: 'Welcome back' }); }
-  get username() { return this.page.getByLabel('Username'); }
-  get password() { return this.page.getByLabel('Password'); }
-  get signInButton() { return this.page.getByRole('button', { name: 'Sign In' }); }
+  get username() { return this.page.getByLabel('Username', { exact: true }); }
+  get password() { return this.page.getByLabel('Password', { exact: true }); }
+  get signInButton() { return this.page.getByRole('button', { name: 'Sign In', exact: true }); }
   get usernameRequiredError() { return this.page.getByText('Username is required.'); }
   get passwordRequiredError() { return this.page.getByText('Password is required.'); }
   get invalidCredentialsError() { return this.page.getByText('Invalid username or password'); }

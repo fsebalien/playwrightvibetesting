@@ -21,6 +21,9 @@ Turn test cases into Playwright tests to a consistent standard. Follow these rul
 - Never use structural CSS or XPath: no descendant chains, no `nth-child`, no layout classes.
 - Every locator MUST match exactly one element. If several match, narrow it with a parent or `filter()`. Do not use `first()`, `last()` or `nth()` to hide the problem.
 - If none of these work, use one stable `id` or class, and recommend a fix in your report: a linked label, a role or a `data-testid`. Name the element and the exact change.
+- Never find a field by example text in its placeholder, such as `John`, `123` or `MM/YY`, even if the exploration notes suggest it. Example text can be reworded at any time, and the test then breaks although the field still works. Use `getByPlaceholder` only when the placeholder names the field, such as `Search products`. If the label is not linked to the field:
+  1. Find the field by its stable `id`, and recommend linking the label.
+  2. In the test case that checks which fields the form has, also assert that each visible label is shown. An `id` does not prove what the user sees.
 
 ### Assertions
 - Every test MUST assert the real outcome: a state, a value or what is visible.
@@ -72,5 +75,6 @@ Do not deliver until every answer is yes:
 - Does every test case have a test, or a reason in the report?
 - Would every test fail if its feature broke?
 - Is every locator role or label based, or listed as a recommended fix?
+- Would every locator still work if the example text in the fields were reworded?
 - Is there no login code, credential or manual wait in any spec?
 - Does each test give the same result when run alone?

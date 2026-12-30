@@ -46,7 +46,7 @@ let lastOrder = null;
 /* ══════════════════════════════════════════
    NAVIGATION
 ══════════════════════════════════════════ */
-let isLoggedIn = false;
+let isLoggedIn = sessionStorage.getItem('isLoggedIn') === 'true';
 
 const PAGES = ['login', 'products', 'cart', 'checkout', 'confirm'];
 const PROTECTED = ['products', 'cart', 'checkout', 'confirm'];
@@ -123,6 +123,7 @@ function fixedLogin() {
 
   document.getElementById('login-error').classList.add('hidden');
   isLoggedIn = true;
+  sessionStorage.setItem('isLoggedIn', 'true');
   showPage('products');
 }
 
@@ -320,7 +321,7 @@ function renderCheckoutSummary() {
 }
 
 function formatCardNumber(input) {
-  let val = input.value.replace(/\D/g, '').substring(0, 16);
+  let val = input.value.replace(/\D/g, '');
   input.value = val.replace(/(.{4})/g, '$1 ').trim();
 }
 
@@ -328,6 +329,11 @@ function formatExpiry(input) {
   let val = input.value.replace(/\D/g, '').substring(0, 4);
   if (val.length >= 3) val = val.substring(0, 2) + '/' + val.substring(2);
   input.value = val;
+}
+
+function isValidExpiry(value) {
+  const match = /^(0[1-9]|1[0-2])\/(\d{2})$/.exec(value);
+  return !!match && new Date(2000 + Number(match[2]), Number(match[1]), 1) > new Date();
 }
 
 function fixedPlaceOrder() {
@@ -339,10 +345,10 @@ function fixedPlaceOrder() {
     { id: 'co-city',      errId: 'err-city',       test: v => v.trim().length > 0 },
     { id: 'co-zip',       errId: 'err-zip',        test: v => /^\d{4,10}$/.test(v.trim()) },
     { id: 'co-email',     errId: 'err-email',      test: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) },
-    { id: 'co-phone',     errId: 'err-phone',      test: v => /^[\d\s\-\+\(\)]{7,20}$/.test(v.trim()) },
+    { id: 'co-phone',     errId: 'err-phone',      test: v => /^\d{10}$/.test(v.replace(/[\s\-\+\(\)]/g, '')) },
     { id: 'co-card',      errId: 'err-card',       test: v => v.replace(/\s/g, '').length === 16 },
-    { id: 'co-expiry',    errId: 'err-expiry',     test: v => /^\d{2}\/\d{2}$/.test(v.trim()) },
-    { id: 'co-cvv',       errId: 'err-cvv',        test: v => /^\d{3,4}$/.test(v.trim()) },
+    { id: 'co-expiry',    errId: 'err-expiry',     test: v => isValidExpiry(v.trim()) },
+    { id: 'co-cvv',       errId: 'err-cvv',        test: v => /^\d{3}$/.test(v.trim()) },
   ];
 
   checks.forEach(c => {
@@ -412,4 +418,4 @@ function renderConfirmationPage() {
 /* ══════════════════════════════════════════
    INIT
 ══════════════════════════════════════════ */
-showPage('login');
+showPage(isLoggedIn ? 'products' : 'login');
